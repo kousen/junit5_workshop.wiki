@@ -1,1 +1,127 @@
-Welcome to the junit5_workshop wiki!
+:source-highlighter: highlightjs
+
+== JUnit 5
+
+Safari Books Online, https://www.safaribooksonline.com/ 
+
+Ken Kousen +
+ken.kousen@kousenit.com +
+https://twitter.com/kenkousen[@kenkousen]
+
+This document is for notes that come up during class. It's also an easy way to share code and other materials.
+
+- Sample code: https://github.com/kousen/junit5_workshop 
+- JUnit 5 User Guide: https://junit.org/junit5/docs/current/user-guide/
+- Javadocs: https://junit.org/junit5/docs/current/api/overview-summary.html
+- JUnit 5 Samples: https://github.com/junit-team/junit5-samples 
+
+Note: JUnit 5 requires Java 8+.
+
+
+=== Import GitHub repository into IDE
+
+IntelliJ:: Import the `build.gradle` file
+. Use `Open` if an existing project is open, or `Import` otherwise
+. Navigate to the `build.gradle` file in the root of the project
+. Accept all the defaults in the _Import_ wizard
+
+Eclipse:: Create an Eclipse project and import it
+. From a command prompt, execute `>gradlew cleanEclipse eclipse`
+. Use File -> Open -> General -> Existing Projects Into Workspace -> navigate to the root of the project and select it
+
+=== Gradle build file
+The following works for both IDEs:
+
+.build.gradle
+[source,groovy]
+----
+plugins {
+    id 'java'
+    id 'eclipse'
+}
+
+group 'com.oreilly'
+version '1.0-SNAPSHOT'
+
+sourceCompatibility = 1.8
+
+repositories {
+    mavenCentral() // or jcenter()
+}
+
+test {
+    useJUnitPlatform()
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.3.1'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.3.1'
+}
+----
+
+To run JUnit 4 tests using JUnit 5:
+
+[source,groov]
+----
+test {
+    useJUnitPlatform {
+        includeEngines 'junit-vintage'
+        excludeEngines 'junit-jupiter'
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.12'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.3.1'
+}
+----
+
+=== Moving from JUnit 4 to JUnit 5
+
+- `@Test` now in `org.junit.jupiter.api`
+- `@Before` is now `@BeforeEach`
+- `@After` is now `@AfterEach`
+- `@BeforeClass` is now `@BeforeAll`
+- `@AfterClass` is now `@AfterAll`
+
+Test instances can now be per method or per class. The default is per method (like in JUnit 4), but the default can be changed with
+
+[source,java]
+----
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+----
+
+=== Functional features
+
+Java 8+ defines a set of functional interfaces (interfaces that have a single abstract method) in the `java.util.function` package.
+
+`Consumer<T>`:: one input arg of type `T`, returns `void`
+`Supplier<T>`:: zero input args, returns `T`
+`Function<T,R>`:: one input arg of type `T`, returns `R`
+`Predicate<T>`:: one input arg of type `T`, returns `boolean`
+
+There are primitive variations involving `int`, `long`, and `double` for each (like `IntConsumer`, `LongConsumer`, and `DoubleConsumer`), and some have binary variations as well (like `BiConsumer<T,U>`, which takes two args and returns `void`).
+
+None of the single abstract methods inside them throw a checked exception. JUnit 5 wanted to allow for exceptions, so they defined their own:
+
+[source,java]
+----
+public interface Executable {
+    void execute() throws Throwable
+}
+
+public interface ThrowingSupplier<T> {
+    T get() throws Throwable
+}
+----
+
+`Executable` is basically a `Runnable` (no input args, no return value) that throws `Throwable`. The framework needs to catch the exception. Likewise, `ThrowingSupplier` is a `Supplier` that is allowed to throw a `Throwable`.
+
+
+== References
+
+- Comparison of JUnit 5 vs Spock (by Ben Muschko)
+http://bmuschko.com/blog/junit5-vs-spock-showdown/
+
+- Eclipse JUnit 5 support
+https://www.eclipse.org/community/eclipse_newsletter/2017/october/article5.php
