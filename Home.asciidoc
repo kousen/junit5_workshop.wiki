@@ -61,7 +61,7 @@ dependencies {
 
 To run JUnit 4 tests using JUnit 5:
 
-[source,groov]
+[source,groovy]
 ----
 test {
     useJUnitPlatform {
