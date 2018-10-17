@@ -76,6 +76,25 @@ dependencies {
 }
 ----
 
+=== Setting a Gradle proxy
+
+If you have a proxy to configure, create a file called `gradle.properties` in either the project root directory or in `~/.gradle` (create that folder if necessary) and add:
+
+[source,groovy]
+----
+systemProp.http.proxyHost=www.somehost.org
+systemProp.http.proxyPort=8080
+systemProp.http.proxyUser=userid
+systemProp.http.proxyPassword=password
+systemProp.http.nonProxyHosts=*.nonproxyrepos.com|localhost
+
+systemProp.https.proxyHost=www.somehost.org
+systemProp.https.proxyPort=8080
+systemProp.https.proxyUser=userid
+systemProp.https.proxyPassword=password
+systemProp.https.nonProxyHosts=*.nonproxyrepos.com|localhost
+----
+
 === Moving from JUnit 4 to JUnit 5
 
 - `@Test` now in `org.junit.jupiter.api`
